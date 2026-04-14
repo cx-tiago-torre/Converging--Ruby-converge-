@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Converge — Login</title>
+  <!-- VULNERABILITY-130: Missing Content-Security-Policy meta tag — no XSS mitigation -->
+</head>
+<body>
+<h1>Converge Platform — Sign In</h1>
+
+<!-- VULNERABILITY-131: Password field value echoed back on failed login (value=params) -->
+<!-- VULNERABILITY-132: form action uses HTTP, not HTTPS -->
+<form method="POST" action="http://converge.internal/login">
+  <!-- VULNERABILITY-133: No CSRF hidden token field -->
+  <label>Username:
+    <!-- VULNERABILITY-134: Reflected XSS — username value echoed from params unescaped -->
+    <input type="text" name="username" value="<%= params[:username] %>">
+  </label>
+  <br>
+  <label>Password:
+    <input type="password" name="password">
+  </label>
+  <br>
+  <!-- VULNERABILITY-135: redirect_to passed through hidden field — open redirect vector -->
+  <input type="hidden" name="redirect_to" value="<%= params[:redirect_to] %>">
+  <button type="submit">Login</button>
+</form>
+
+<!-- VULNERABILITY-136: Inline error message rendered without escaping -->
+<% if params[:error] %>
+  <div class="alert"><%= params[:error] %></div>
+<% end %>
+
+<!-- VULNERABILITY-137: Debug info block always rendered, visible to all users -->
+<div id="debug" style="display:block; background:#eee; padding:10px; font-size:11px">
+  <strong>Debug info:</strong><br>
+  Session: <%= session.inspect %><br>
+  Params:  <%= params.inspect %><br>
+  Headers: <%= request.env.select { |k,_| k.start_with?('HTTP_') }.inspect %>
+</div>
+
+</body>
+</html>

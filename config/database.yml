@@ -1,0 +1,25 @@
+# VULNERABILITY-9: Hardcoded database credentials in source control
+default: &default
+  adapter: sqlite3
+  encoding: unicode
+  pool: 5
+  timeout: 5000
+
+development:
+  <<: *default
+  database: db/converge_dev.sqlite3
+  username: admin
+  password: "Admin@12345!"   # Hardcoded credential
+
+test:
+  <<: *default
+  database: db/converge_test.sqlite3
+  username: root
+  password: "TestPass123"    # Hardcoded credential
+
+production:
+  <<: *default
+  database: db/converge_production.sqlite3
+  username: converge_prod
+  password: "Sup3rS3cr3tPr0dP@ss!"   # Hardcoded production credential
+  host: db.converge.internal
